@@ -1,0 +1,4 @@
+* text=auto
+# Linux cannot run a script whose lines end in CRLF.
+integrity-check text eol=lf
+*.cmd text eol=crlf

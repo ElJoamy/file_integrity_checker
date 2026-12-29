@@ -1,0 +1,9 @@
+# Only what is listed enters the image: never .env, secrets/, or runtime data.
+*
+!pyproject.toml
+!alembic.ini
+!alembic/
+!src/
+!launcher.py
+**/__pycache__/
+**/*.py[cod]

@@ -1,0 +1,44 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.12", "3.14"]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
+      - run: python -m mypy src tests
+      - run: python -m pytest
+      - name: Example of the assignment
+        run: |
+          chmod +x integrity-check
+          mkdir demo
+          echo one > demo/syslog
+          ./integrity-check init demo
+          ./integrity-check check demo
+          echo changed > demo/syslog
+          code=0; ./integrity-check check demo/syslog || code=$?
+          test "$code" -eq 1
+          ./integrity-check update demo/syslog
+          ./integrity-check check demo
+      - run: python -m alembic check

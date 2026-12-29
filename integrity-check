@@ -1,0 +1,22 @@
+#!/bin/sh
+# Launcher for Linux, macOS, WSL, and Git Bash. It prefers the `.venv` of the project,
+# which does not need to be activated.
+
+script=$0
+while [ -h "$script" ]; do
+    target=$(readlink "$script")
+    case $target in
+        /*) script=$target ;;
+        *) script=$(dirname "$script")/$target ;;
+    esac
+done
+root=$(CDPATH='' cd -- "$(dirname -- "$script")" && pwd) || exit 2
+
+# Running it is the only proof: on Windows, `python3` can be a link to a store.
+for python in "$root/.venv/bin/python" "$root/.venv/Scripts/python.exe" python3 python; do
+    if "$python" -c "" >/dev/null 2>&1; then
+        exec "$python" "$root/launcher.py" "$@"
+    fi
+done
+echo "Error: Python was not found. See the installation in README.md" >&2
+exit 2

@@ -1,0 +1,40 @@
+# One command per run; nothing stays running:
+# docker compose run --rm integrity-check init /watched
+# The logs of the host are read-only. LOGS_PATH chooses the folder. The recorded paths
+# are those of the container, so always check them from the container.
+name: file-integrity-checker
+
+services:
+  integrity-check:
+    build: .
+    image: file-integrity-checker
+    env_file:
+      - path: .env
+        required: false
+    # Fixed, because they are the paths of the volumes.
+    environment:
+      INTEGRITY_LOG_DIRECTORY: logs
+      INTEGRITY_DB_PATH: data/integrity.db
+      INTEGRITY_KEY_PATH: secrets/baseline_hmac.key
+    init: true
+    read_only: true
+    network_mode: none
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Files that user 10001 cannot read are reported as unreadable. To read them, add
+    # the id of their group on the host, for example `adm`:
+    # group_add: ["4"]
+    volumes:
+      - ${LOGS_PATH:-/var/log}:/watched:ro
+      - data:/app/data
+      - secrets:/app/secrets
+      - logs:/app/logs
+
+volumes:
+  data:
+  secrets:
+  logs:
