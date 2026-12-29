@@ -187,6 +187,17 @@ def link() -> Callable[[Path, Path], None]:
     return create
 
 
+def _can_read(path: Path) -> bool:
+    try:
+        if path.is_dir():
+            os.listdir(path)
+        else:
+            path.read_bytes()
+    except PermissionError:
+        return False
+    return True
+
+
 @contextmanager
 def _deny(path: Path) -> Iterator[None]:
     if sys.platform == "win32":
@@ -196,6 +207,9 @@ def _deny(path: Path) -> Iterator[None]:
             [*icacls, "/deny", f"{everyone}:(RD)"], check=True, capture_output=True
         )
         try:
+            if _can_read(path):
+                # An administrator with the backup privilege, as in GitHub Actions.
+                pytest.skip("this account reads what is denied")
             yield
         finally:
             subprocess.run(

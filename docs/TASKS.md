@@ -7,15 +7,13 @@
 - [ ] Keep a copy of the database and the key in separate, private places after the first `init`.
 - [ ] Schedule the check: [README.md](../README.md#scheduling-a-check).
 - [ ] First real `docker compose build` and run.
-- [ ] Create the Git repository, if it is wanted.
 
 ## Not verified yet
 
 Move each item to "Done" only after running it, with its result.
 
-- [ ] The test suite on Linux and macOS: the first push to GitHub runs it. On Windows, 7 tests are skipped: POSIX permissions, pipes,
-  links to files, and names with control characters.
-- [ ] The Bash launcher and the owner-only permissions on Linux or macOS.
+- [ ] GitHub Actions on Windows: 2 of 243 tests failed, because its account reads folders that deny
+  access. The tests are now skipped there; the next push has to confirm it.
 - [ ] The cron and Task Scheduler examples of the README.
 - [ ] A second review, of the corrections made after the first ones.
 
@@ -33,6 +31,8 @@ Move each item to "Done" only after running it, with its result.
 - [x] Launchers, Docker files, and tests written.
 - [x] Security and correctness reviews, with a regression test for each correction.
 - [x] On Windows: Ruff and mypy clean, 242 tests passed and 7 skipped with Python 3.12.
+- [x] GitHub Actions on Linux and macOS, with Python 3.12 and 3.14, including the launcher and the
+  owner-only permissions: 242 tests passed on Linux and 241 on macOS.
 - [x] `pip-audit` found no known vulnerabilities in the pinned dependencies.
 - [x] First Graphify graph: [GRAPHIFY.md](GRAPHIFY.md).
 - [x] The example of the README run on Windows with a temporary baseline: record, compare, update,
